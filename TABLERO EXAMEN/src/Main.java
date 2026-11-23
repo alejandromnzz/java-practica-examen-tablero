@@ -3,10 +3,17 @@ import java.util.Scanner;
 
 public class Main {
 
-    static void rellenarTablero(char[][] tablero, char RELLENO){
+    static int MAX_FIL = 10;
+    static int MAX_COL = 10;
+    static char LIBRE = 'L';
+    static int filaOf;
+    static int colOf;
+
+
+    static void rellenarTablero(char[][] tablero){
         for (int i = 0; i < 10; i++) {
             for (int j = 0; j < 10; j++) {
-                tablero[i][j] = RELLENO;
+                tablero[i][j] = LIBRE;
             }
         }
     }
@@ -20,7 +27,7 @@ public class Main {
         }
     }
 
-    static void randomElemento(char[][] tablero,char ELEMENTO, char LIBRE){
+    static void randomElemento(char[][] tablero,char ELEMENTO){
         int n1,n2;
         Random aleatorio = new Random();
         do {
@@ -28,6 +35,11 @@ public class Main {
             n2 = aleatorio.nextInt(10);
         }while (tablero[n1][n2] != LIBRE);
         tablero[n1][n2] = ELEMENTO;
+
+        if ((ELEMENTO == 'S')||(ELEMENTO == 'M')){
+            filaOf = n1;
+            colOf = n2;
+        }
     }
 
     static void juegoTablero(){
@@ -42,6 +54,20 @@ public class Main {
 
             switch (mov){
                 case 'W':
+                    filaOf--;
+                    break;
+                case 'A':
+                    colOf--;
+                    break;
+                case 'S':
+                    filaOf++;
+                    break;
+                case 'D';
+                    colOf++;
+                    break;
+            }
+
+            if (filaOf<0 || colOf<0 || filaOf>9 || colOf>9){
 
             }
 
@@ -49,28 +75,27 @@ public class Main {
     }
 
     public static void main(String[] args){
-        char[][] mapa = new char[10][10];
-        char[][] minecraft = new char[10][10];
+        char[][] mapa = new char[MAX_FIL][MAX_COL];
+        char[][] minecraft = new char[MAX_FIL][MAX_COL];
 
-        char PERSONAJE = 'S';
-        char LIBRE = 'L';
+        char SPYRO = 'S';
         char MURO = 'B';
         char ENEMIGOS = 'G';
         char CURACION = 'P';
 
-        rellenarTablero(mapa,LIBRE);
-        randomElemento(mapa,PERSONAJE,LIBRE);
+        rellenarTablero(mapa);
+        randomElemento(mapa,PERSONAJE);
 
         for (int i = 0; i < 10; i++) {
-            randomElemento(mapa,MURO,LIBRE);
+            randomElemento(mapa,MURO);
         }
 
         for (int i = 0; i < 7; i++) {
-            randomElemento(mapa,ENEMIGOS,LIBRE);
+            randomElemento(mapa,ENEMIGOS);
         }
 
         for (int i = 0; i < 5; i++) {
-            randomElemento(mapa,CURACION,LIBRE);
+            randomElemento(mapa,CURACION);
         }
 
         imprimirTablero(mapa);
