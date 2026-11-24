@@ -8,6 +8,9 @@ public class Main {
     static char LIBRE = 'L';
     static int filaOf;
     static int colOf;
+    static char MURO = '|';
+    static char ENEMIGOS = 'G';
+    static char CURACION = 'P';
 
 
     static void rellenarTablero(char[][] tablero){
@@ -42,12 +45,31 @@ public class Main {
         }
     }
 
-    static void juegoTablero(){
+    static void juegoTablero(char[][] tablero, char PERSONAJE){
+
+        rellenarTablero(tablero);
+        tablero[9][9] = 'F'
+        randomElemento(tablero,PERSONAJE);
+
+        for (int i = 0; i < 10; i++) {
+            randomElemento(tablero,MURO);
+        }
+
+        for (int i = 0; i < 7; i++) {
+            randomElemento(tablero,ENEMIGOS);
+        }
+
+        for (int i = 0; i < 5; i++) {
+            randomElemento(tablero,CURACION);
+        }
+
+        imprimirTablero(tablero);
+
         Scanner lector = new Scanner(System.in);
         int vidas = 10;
 
         do {
-            System.out.println("EMPIEZA EL JUEGO: Utiliza WASD para moverte por el tablero.");
+            System.out.println("EMPIEZA EL JUEGO: (Utiliza WASD para moverte por el tablero)");
             char mov = lector.next().charAt(0);
             int filaAnt = filaOf;
             int colAnt = colOf;
@@ -62,14 +84,40 @@ public class Main {
                 case 'S':
                     filaOf++;
                     break;
-                case 'D';
+                case 'D':
                     colOf++;
                     break;
             }
 
             if (filaOf<0 || colOf<0 || filaOf>9 || colOf>9){
-
+                System.out.println("NO PUEDES SALIRTE DEL LÍMITE");
+                filaOf = filaAnt;
+                colOf = colAnt;
+            } else {
+                if (tablero[filaOf][colOf] == MURO){
+                    System.out.println("TE HAS CHOCADO CONTRA UN MURO");
+                    filaOf = filaAnt;
+                    colOf = colAnt;
+                } else if (tablero[filaOf][colOf] == ENEMIGOS) {
+                    System.out.println("TE HAS ENCONTRADO A UN ENEMIGO");
+                    System.out.println("PIERDES UNA VIDA");
+                    tablero[filaOf][colOf] = PERSONAJE;
+                    tablero[filaAnt][colAnt] = LIBRE;
+                    vidas--;
+                }else if (tablero[filaOf][colOf] == CURACION) {
+                    System.out.println("TE HAS ENCONTRADO A UNA POCIÓN");
+                    System.out.println("GANAS UNA VIDA");
+                    tablero[filaOf][colOf] = PERSONAJE;
+                    tablero[filaAnt][colAnt] = LIBRE;
+                    vidas++;
+                } else if (tablero[filaOf][colOf] == LIBRE) {
+                    tablero[filaOf][colOf] = PERSONAJE;
+                    tablero[filaAnt][colAnt] = LIBRE;
+                }
             }
+
+            imprimirTablero(tablero);
+            System.out.println(" ");
 
         }while(vidas != 0);
     }
@@ -77,33 +125,25 @@ public class Main {
     public static void main(String[] args){
         char[][] mapa = new char[MAX_FIL][MAX_COL];
         char[][] minecraft = new char[MAX_FIL][MAX_COL];
+        char PERSONAJE;
+        char[][] tableroAct = null;
+        boolean cambio = false;
 
         char SPYRO = 'S';
-        char MURO = 'B';
-        char ENEMIGOS = 'G';
-        char CURACION = 'P';
+        char MINECRAFT = 'M';
+        for (int i = 0; i < 2; i++) {
 
-        rellenarTablero(mapa);
-        randomElemento(mapa,PERSONAJE);
+            if (!cambio){
+                PERSONAJE = SPYRO;
+                tableroAct = mapa;
+                cambio = true;
+            }else{
+                PERSONAJE = MINECRAFT;
+                tableroAct = minecraft;
+            }
 
-        for (int i = 0; i < 10; i++) {
-            randomElemento(mapa,MURO);
+            juegoTablero(tableroAct, PERSONAJE);
         }
-
-        for (int i = 0; i < 7; i++) {
-            randomElemento(mapa,ENEMIGOS);
-        }
-
-        for (int i = 0; i < 5; i++) {
-            randomElemento(mapa,CURACION);
-        }
-
-        imprimirTablero(mapa);
-        juegoTablero();
-
-
-
-
 
     }
 }
