@@ -8,10 +8,6 @@ public class Main {
     static char LIBRE = 'L';
     static int filaOf;
     static int colOf;
-    static char MURO = '|';
-    static char ENEMIGOS = 'G';
-    static char CURACION = 'P';
-
 
     static void rellenarTablero(char[][] tablero){
         for (int i = 0; i < 10; i++) {
@@ -21,12 +17,18 @@ public class Main {
         }
     }
 
-    static void imprimirTablero(char[][] tablero){
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
-                System.out.print(tablero[i][j] + "  ");
+    static void imprimirTablero(char[][] tablero, char PERSONAJE){
+        String ROJO = "\u001B[31m";
+        String RESET = "\u001B[0m";
+        for (int i = 0; i < MAX_FIL; i++) {
+            for (int j = 0; j < MAX_COL; j++) {
+                if (tablero[i][j] == PERSONAJE) {
+                    System.out.print(ROJO + tablero[i][j] + RESET + " ");
+                } else {
+                    System.out.print(tablero[i][j] + " ");
+                }
             }
-            System.out.println(" ");
+            System.out.println();
         }
     }
 
@@ -47,8 +49,14 @@ public class Main {
 
     static void juegoTablero(char[][] tablero, char PERSONAJE){
 
+        char FINAL = 'F';
+        char MURO = '|';
+        char ENEMIGOS = 'G';
+        char CURACION = 'P';
+        char TP = '#';
+
         rellenarTablero(tablero);
-        tablero[9][9] = 'F'
+        tablero[9][9] = FINAL;
         randomElemento(tablero,PERSONAJE);
 
         for (int i = 0; i < 10; i++) {
@@ -63,7 +71,11 @@ public class Main {
             randomElemento(tablero,CURACION);
         }
 
-        imprimirTablero(tablero);
+        for (int i = 0; i < 2; i++) {
+            randomElemento(tablero,TP);
+        }
+
+        imprimirTablero(tablero,PERSONAJE);
 
         Scanner lector = new Scanner(System.in);
         int vidas = 10;
@@ -113,10 +125,15 @@ public class Main {
                 } else if (tablero[filaOf][colOf] == LIBRE) {
                     tablero[filaOf][colOf] = PERSONAJE;
                     tablero[filaAnt][colAnt] = LIBRE;
+                } else if (tablero[filaOf][colOf] == FINAL) {
+                    vidas = 0;
+                } else if (tablero[filaOf][colOf] == TP) {
+                    tablero[filaAnt][colAnt] = LIBRE;
+                    randomElemento(tablero,PERSONAJE);
                 }
             }
 
-            imprimirTablero(tablero);
+            imprimirTablero(tablero,PERSONAJE);
             System.out.println(" ");
 
         }while(vidas != 0);
@@ -134,10 +151,12 @@ public class Main {
         for (int i = 0; i < 2; i++) {
 
             if (!cambio){
+                System.out.println("TABLERO SPYRO");
                 PERSONAJE = SPYRO;
                 tableroAct = mapa;
                 cambio = true;
             }else{
+                System.out.println("TABLERO MINECRAFT");
                 PERSONAJE = MINECRAFT;
                 tableroAct = minecraft;
             }
